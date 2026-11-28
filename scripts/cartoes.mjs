@@ -10,7 +10,6 @@ const TEXTO = "#e6edf3";
 const SUAVE = "#8b949e";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const pt = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 
 const moldura = (largura, altura, titulo, corpo) => `<svg xmlns="http://www.w3.org/2000/svg" width="${largura}" height="${altura}" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="${esc(titulo)}">
   <title>${esc(titulo)}</title>
@@ -49,12 +48,12 @@ export function cartaoAtividade(tipos) {
 }
 
 export function cartaoLinguagens(linguagens) {
-  const total = linguagens.reduce((t, l) => t + l.bytes, 0) || 1;
+  const total = linguagens.reduce((t, l) => t + l.repos, 0) || 1;
   const L = 432; // largura útil da barra
   let x = 24;
   const fatias = linguagens
     .map((l, i) => {
-      const w = Math.max((l.bytes / total) * L, 2);
+      const w = Math.max((l.repos / total) * L, 2);
       const f = `<rect x="${x.toFixed(1)}" y="56" width="${w.toFixed(1)}" height="10" fill="${esc(l.cor)}"${i === 0 ? ' rx="5"' : ""}/>`;
       x += w;
       return f;
@@ -64,17 +63,18 @@ export function cartaoLinguagens(linguagens) {
     .map((l, i) => {
       const col = i % 2, lin = Math.floor(i / 2);
       const px = 24 + col * 220, py = 100 + lin * 30;
-      const pct = (l.bytes / total) * 100;
       return `<circle cx="${px + 5}" cy="${py - 4}" r="5" fill="${esc(l.cor)}"/>
   <text x="${px + 18}" y="${py}" font-family="${FONTE}" font-size="13" fill="${TEXTO}">${esc(l.nome)}</text>
-  <text x="${px + 196}" y="${py}" text-anchor="end" font-family="${FONTE}" font-size="13" fill="${SUAVE}">${pct < 0.1 ? "<0,1" : pt.format(pct)}%</text>`;
+  <text x="${px + 196}" y="${py}" text-anchor="end" font-family="${FONTE}" font-size="13" fill="${SUAVE}">${l.repos} ${l.repos === 1 ? "repo" : "repos"}</text>`;
     })
     .join("\n  ");
-  const altura = 100 + Math.ceil(linguagens.length / 2) * 30 + 10;
+  const fim = 100 + Math.ceil(linguagens.length / 2) * 30;
+  const altura = Math.max(fim + 36, 300);
   const corpo = `  <clipPath id="barra"><rect x="24" y="56" width="${L}" height="10" rx="5"/></clipPath>
   <g clip-path="url(#barra)">
   ${fatias}
   </g>
-  ${itens}`;
-  return moldura(480, Math.max(altura, 300), "Linguagens mais usadas", corpo);
+  ${itens}
+  <text x="24" y="${altura - 24}" font-family="${FONTE}" font-size="11" fill="${SUAVE}">Em quantos repositórios públicos cada linguagem aparece (sem HTML/CSS)</text>`;
+  return moldura(480, altura, "Linguagens mais usadas", corpo);
 }
